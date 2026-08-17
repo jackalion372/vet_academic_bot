@@ -213,11 +213,19 @@ async def cmd_ban(message: Message):
     await message.answer(f"🚫 Foydalanuvchi {target_id} bloklandi.")
 
 async def safe_reply(message: Message, text: str, reply_markup=None):
-    """Sends reply with Markdown formatting, falling back to plain text if Markdown entity parsing fails."""
-    try:
-        await message.answer(text, parse_mode="Markdown", reply_markup=reply_markup)
-    except Exception:
-        await message.answer(text, reply_markup=reply_markup)
+    """Sends reply, chunking messages longer than 4000 characters to avoid Telegram length limit errors."""
+    if not text:
+        return
+    MAX_LEN = 4000
+    chunks = [text[i:i + MAX_LEN] for i in range(0, len(text), MAX_LEN)]
+    
+    for idx, chunk in enumerate(chunks):
+        # Attach reply_markup only to the final chunk
+        current_markup = reply_markup if idx == len(chunks) - 1 else None
+        try:
+            await message.answer(chunk, parse_mode="Markdown", reply_markup=current_markup)
+        except Exception:
+            await message.answer(chunk, reply_markup=current_markup)
 
 # --- MULTI-MODAL MESSAGE HANDLERS ---
 

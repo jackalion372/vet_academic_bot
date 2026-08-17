@@ -92,20 +92,25 @@ async def generate_ai_response(
             else:
                 contents = [prepared_text]
 
-            models_to_try = ['gemini-3.6-flash', 'gemini-1.5-flash', 'gemini-2.0-flash-exp']
+            models_to_try = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-2.0-flash', 'gemini-1.5-pro']
             
             for m_name in models_to_try:
-                try:
-                    response = client.models.generate_content(
-                        model=m_name,
-                        contents=contents,
-                        config=config
-                    )
-                    if response and response.text:
-                        return response.text.strip()
-                except Exception as m_err:
-                    logger.warning(f"Model {m_name} failed: {m_err}")
-                    continue
+                for attempt in range(3):
+                    try:
+                        response = client.models.generate_content(
+                            model=m_name,
+                            contents=contents,
+                            config=config
+                        )
+                        if response and response.text:
+                            return response.text.strip()
+                    except Exception as m_err:
+                        logger.warning(f"Model {m_name} attempt {attempt+1} failed: {m_err}")
+                        if "503" in str(m_err) or "UNAVAILABLE" in str(m_err):
+                            import asyncio
+                            await asyncio.sleep(1.5)
+                            continue
+                        break
         except Exception as e:
             logger.error(f"Gemini API Error: {e}")
 
