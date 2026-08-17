@@ -34,19 +34,21 @@ async def cmd_start(message: Message):
     if await check_ban_status(message): return
     
     start_text = (
-        "👋 *Salom! Men ChatGPT botman.*\n\n"
-        "Men quyidagilarni qila olaman:\n"
-        "💬 Har qanday savolga javob beraman\n"
-        "🎤 Ovozli xabarlarni tinglab, matnga aylantiram\n"
-        "🖼 Rasmlarni ko'rib, tahlil qilaman\n"
-        "📄 PDF fayllarni o'qib, javob beraman\n"
-        "🌐 Internetdan qidirib, ma'lumot topaman\n"
-        "🧠 Suhbat tarixini eslab qolaman\n\n"
+        "🎓 *Assalomu alaykum! Men sizning Shaxsiy Akademik va Veterinariya AI Yordamchingizman.*\n\n"
+        "Institutda a'lo baholarga o'qishingiz uchun quyidagilarda ko'maklashaman:\n\n"
+        "📚 *Akademik Yordam:*\n"
+        "• Referat, Kurs ishi, Insho va Amaliyot hisobotlarini yozish\n"
+        "• Uzun PDF ma'ruza va darsliklarni 1 daqiqada konspekt qilish\n"
+        "• Imtihonlar va Kollokviumlar uchun testlar tuzish va bilimlarni sinash\n\n"
+        "🔬 *Veterinariya va Tibbiyot:*\n"
+        "• Lotincha medical/veterinary terminlarni izohlash va tarjima qilish\n"
+        "• Hayvonlar anatomiyasi, fiziologiyasi, farmakologiya va patologiya\n"
+        "• Anatomiya, gistologiya va rentgen rasmlarini tahlil qilish\n\n"
         "📝 *Buyruqlar:*\n"
-        "/start — Botni ishga tushirish\n"
-        "/help — Yordam\n"
-        "/reset — Suhbatni tozalash va yangidan boshlash\n\n"
-        "Boshlaylik! Nima haqida gaplashamiz? 🚀"
+        "/start — Qayta ishga tushirish\n"
+        "/help — Qo'llanma va yordam\n"
+        "/reset — Yangi mavzuda suhbat boshlash\n\n"
+        "Nima haqida yozamiz yoki o'rganamiz? 🚀"
     )
     await message.answer(start_text, parse_mode="Markdown")
 
@@ -55,19 +57,15 @@ async def cmd_help(message: Message):
     if await check_ban_status(message): return
     
     help_text = (
-        "ℹ️ *Yordam*\n\n"
-        "🤖 Bu bot ChatGPT (GPT-5.5) yordamida ishlaydi.\n\n"
-        "*Nima yuborishingiz mumkin:*\n"
-        "💬 Har qanday matnli savol\n"
-        "🎤 Ovozli xabar — avtomatik tarjimon qilinadi\n"
-        "🖼 Rasm — GPT-5.5 ko'rib tahlil qiladi\n"
-        "📄 PDF hujjat — matn o'qilib javob beriladi\n"
-        "🌐 \"Internet\" yozing — AI qidiradi\n\n"
-        "*Buyruqlar:*\n"
-        "/start — Salomlashish\n"
-        "/help — Ushbu yordam\n"
-        "/reset — Suhbat tarixini tozalash\n\n"
-        "*Eslatma:* Bot har bir foydalanuvchi bilan alohida suhbat tarixini saqlaydi."
+        "ℹ️ *Talabalar uchun Yo'riqnoma*\n\n"
+        "🤖 Bu bot sun'iy intellekt (ChatGPT & Gemini) yordamida ishlaydi.\n\n"
+        "*Qanday yordam so meyorrashingiz mumkin:*\n"
+        "📝 *Referat yozish*: 'Menga *Hayvonlar fiziologiyasi* bo'yicha referat rejasini va matnini yozib ber'\n"
+        "📄 *PDF o'qitish*: O'qituvchi yuborgan PDF darslikni botga tashlang va 'Asosiy joylarini konspekt qil' deb yozing\n"
+        "🧪 *Lotin tili*: 'Lotincha *Systema digestorium* nimani anglatadi?'\n"
+        "📸 *Anatomiya rasmlari*: Darslikdagi anatomiya yoki mikroskop rasmini yuboring\n"
+        "🎯 *Test topshirish*: 'Menga Farmakologiya fani bo'yicha 5 ta test ber'\n\n"
+        "Suhbat mantiqini tozalash uchun /reset yuboring."
     )
     await message.answer(help_text, parse_mode="Markdown")
 
