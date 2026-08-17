@@ -212,6 +212,13 @@ async def cmd_ban(message: Message):
     await ban_user(target_id)
     await message.answer(f"🚫 Foydalanuvchi {target_id} bloklandi.")
 
+async def safe_reply(message: Message, text: str, reply_markup=None):
+    """Sends reply with Markdown formatting, falling back to plain text if Markdown entity parsing fails."""
+    try:
+        await message.answer(text, parse_mode="Markdown", reply_markup=reply_markup)
+    except Exception:
+        await message.answer(text, reply_markup=reply_markup)
+
 # --- MULTI-MODAL MESSAGE HANDLERS ---
 
 @router.message(F.voice)
@@ -239,7 +246,7 @@ async def handle_voice_message(message: Message, bot: Bot):
     )
     
     await log_message(chat_id, user_name, f"voice: {transcribed_text}", ai_reply)
-    await message.answer(ai_reply, parse_mode="Markdown")
+    await safe_reply(message, ai_reply, reply_markup=get_academic_menu_keyboard())
 
 @router.message(F.photo)
 async def handle_photo_message(message: Message, bot: Bot):
@@ -267,7 +274,7 @@ async def handle_photo_message(message: Message, bot: Bot):
     )
     
     await log_message(chat_id, user_name, f"photo: {caption}", ai_reply)
-    await message.answer(ai_reply, parse_mode="Markdown")
+    await safe_reply(message, ai_reply, reply_markup=get_academic_menu_keyboard())
 
 @router.message(F.document)
 async def handle_document_message(message: Message, bot: Bot):
@@ -299,7 +306,7 @@ async def handle_document_message(message: Message, bot: Bot):
     )
     
     await log_message(chat_id, user_name, f"document: {doc.file_name}", ai_reply)
-    await message.answer(ai_reply, parse_mode="Markdown")
+    await safe_reply(message, ai_reply, reply_markup=get_academic_menu_keyboard())
 
 @router.message(F.text)
 async def handle_text_message(message: Message, bot: Bot):
@@ -307,7 +314,7 @@ async def handle_text_message(message: Message, bot: Bot):
     
     # Ignore unhandled commands
     if message.text.startswith("/"):
-        await message.answer("❓ Noma'lum buyruq. /help yuboring.")
+        await message.answer("❓ Noma'lum buyruq. /help yuboring.", reply_markup=get_academic_menu_keyboard())
         return
 
     chat_id = str(message.chat.id)
@@ -326,4 +333,4 @@ async def handle_text_message(message: Message, bot: Bot):
     )
     
     await log_message(chat_id, user_name, user_text, ai_reply)
-    await message.answer(ai_reply, parse_mode="Markdown")
+    await safe_reply(message, ai_reply, reply_markup=get_academic_menu_keyboard())
