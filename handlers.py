@@ -15,6 +15,8 @@ from services.pdf_service import extract_text_from_pdf_bytes
 from services.voice_service import transcribe_voice_bytes
 from services.ai_service import generate_ai_response
 
+from keyboards import get_academic_menu_keyboard
+
 logger = logging.getLogger(__name__)
 router = Router()
 
@@ -35,22 +37,18 @@ async def cmd_start(message: Message):
     
     start_text = (
         "🎓 *Assalomu alaykum! Men sizning Shaxsiy Akademik va Veterinariya AI Yordamchingizman.*\n\n"
-        "Institutda a'lo baholarga o'qishingiz uchun quyidagilarda ko'maklashaman:\n\n"
+        "Institutda a'lo baholarga o'qishingiz uchun pasdagi menyu bo'limlaridan foydalanishingiz mumkin:\n\n"
         "📚 *Akademik Yordam:*\n"
         "• Referat, Kurs ishi, Insho va Amaliyot hisobotlarini yozish\n"
         "• Uzun PDF ma'ruza va darsliklarni 1 daqiqada konspekt qilish\n"
-        "• Imtihonlar va Kollokviumlar uchun testlar tuzish va bilimlarni sinash\n\n"
+        "• Imtihonlar va Kollokviumlar uchun testlar tuzish\n\n"
         "🔬 *Veterinariya va Tibbiyot:*\n"
         "• Lotincha medical/veterinary terminlarni izohlash va tarjima qilish\n"
         "• Hayvonlar anatomiyasi, fiziologiyasi, farmakologiya va patologiya\n"
         "• Anatomiya, gistologiya va rentgen rasmlarini tahlil qilish\n\n"
-        "📝 *Buyruqlar:*\n"
-        "/start — Qayta ishga tushirish\n"
-        "/help — Qo'llanma va yordam\n"
-        "/reset — Yangi mavzuda suhbat boshlash\n\n"
-        "Nima haqida yozamiz yoki o'rganamiz? 🚀"
+        "👇 *Bo'limni tanlang yoki savolingizni yozing:* "
     )
-    await message.answer(start_text, parse_mode="Markdown")
+    await message.answer(start_text, reply_markup=get_academic_menu_keyboard(), parse_mode="Markdown")
 
 @router.message(Command("help"))
 async def cmd_help(message: Message):
@@ -59,7 +57,7 @@ async def cmd_help(message: Message):
     help_text = (
         "ℹ️ *Talabalar uchun Yo'riqnoma*\n\n"
         "🤖 Bu bot sun'iy intellekt (ChatGPT & Gemini) yordamida ishlaydi.\n\n"
-        "*Qanday yordam so meyorrashingiz mumkin:*\n"
+        "*Qanday yordam so'rashingiz mumkin:*\n"
         "📝 *Referat yozish*: 'Menga *Hayvonlar fiziologiyasi* bo'yicha referat rejasini va matnini yozib ber'\n"
         "📄 *PDF o'qitish*: O'qituvchi yuborgan PDF darslikni botga tashlang va 'Asosiy joylarini konspekt qil' deb yozing\n"
         "🧪 *Lotin tili*: 'Lotincha *Systema digestorium* nimani anglatadi?'\n"
@@ -67,7 +65,7 @@ async def cmd_help(message: Message):
         "🎯 *Test topshirish*: 'Menga Farmakologiya fani bo'yicha 5 ta test ber'\n\n"
         "Suhbat mantiqini tozalash uchun /reset yuboring."
     )
-    await message.answer(help_text, parse_mode="Markdown")
+    await message.answer(help_text, reply_markup=get_academic_menu_keyboard(), parse_mode="Markdown")
 
 @router.message(Command("reset"))
 async def cmd_reset(message: Message):
@@ -78,9 +76,70 @@ async def cmd_reset(message: Message):
     
     reset_text = (
         "🔄 *Suhbat tarixi tozalandi!*\n\n"
-        "Yangi suhbat boshlaylik. Nima haqida gaplashamiz? 😊"
+        "Yangi mavzuda suhbat boshlashga tayyorman. Qaysi bo'lim bo'yicha ishlaymiz? 😊"
     )
-    await message.answer(reset_text, parse_mode="Markdown")
+    await message.answer(reset_text, reply_markup=get_academic_menu_keyboard(), parse_mode="Markdown")
+
+# --- ACADEMIC SECTION BUTTON HANDLERS ---
+
+@router.message(F.text == "📚 Referat & Kurs ishi")
+async def section_referat(message: Message):
+    if await check_ban_status(message): return
+    await message.answer(
+        "📚 *Referat, Kurs ishi yoki Insho Yozish Bo'limi*\n\n"
+        "Menga fanning nomi va mavzusini yozib yuboring.\n"
+        "*(Masalan: 'Hayvonlar mikrobiologiyasi fanidan Virusli kasalliklar bo'yicha referat yozib ber')*",
+        reply_markup=get_academic_menu_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@router.message(F.text == "📄 PDF Konspekt qilish")
+async def section_pdf(message: Message):
+    if await check_ban_status(message): return
+    await message.answer(
+        "📄 *PDF Ma'ruzalar va Darsliklarni Konspekt Qilish Bo'limi*\n\n"
+        "O'qituvchingiz yuborgan PDF darslik yoki ma'ruza faylini botga yuboring.\n"
+        "Bot PDF faylni 1 daqiqada o'qib olib, imtihon uchun eng muhim konspekt va javoblarni tuzib beradi!",
+        reply_markup=get_academic_menu_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@router.message(F.text == "🧪 Lotincha Atamalar")
+async def section_latin(message: Message):
+    if await check_ban_status(message): return
+    await message.answer(
+        "🧪 *Lotincha Tibbiy & Veterinariya Atamalari Bo'limi*\n\n"
+        "Izohlamoqchi bo'lgan lotincha termin yoki atamangizni yozib yuboring.\n"
+        "*(Masalan: 'Musculus biceps brachii' yoki 'Systema urogenitale' nimani anglatadi?)*",
+        reply_markup=get_academic_menu_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@router.message(F.text == "🔬 Anatomiya & Gistologiya")
+async def section_anatomy(message: Message):
+    if await check_ban_status(message): return
+    await message.answer(
+        "🔬 *Anatomiya, Gistologiya va Rentgen Tahlili Bo'limi*\n\n"
+        "Darslikdagi suyaklar, organlar anatomiyasi yoki mikroskop ostidagi gistologik to'qima rasmini yuboring.\n"
+        "Bot rasmdagi barcha struktura va belgilarni batafsil tushuntirib beradi!",
+        reply_markup=get_academic_menu_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@router.message(F.text == "🎯 Test & Imtihon")
+async def section_quiz(message: Message):
+    if await check_ban_status(message): return
+    await message.answer(
+        "🎯 *Imtihonlar va Kollokviumga Tayyorgarlik Bo'limi*\n\n"
+        "Qaysi fandan va nechta test kerakligini yozing.\n"
+        "*(Masalan: 'Farmakologiya fanidan 5 ta test yubor, bilmimni sinayman')*",
+        reply_markup=get_academic_menu_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@router.message(F.text == "🔄 Suhbatni tozalash")
+async def section_reset(message: Message):
+    await cmd_reset(message)
 
 # --- ADMIN COMMAND HANDLERS ---
 
