@@ -92,7 +92,7 @@ async def generate_ai_response(
             else:
                 contents = [prepared_text]
 
-            models_to_try = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-flash-latest']
+            models_to_try = ['gemini-3.6-flash', 'gemini-1.5-flash', 'gemini-2.0-flash-exp']
             
             for m_name in models_to_try:
                 try:
