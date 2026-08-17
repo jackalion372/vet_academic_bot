@@ -1,5 +1,7 @@
+import os
 import asyncio
 import logging
+from aiohttp import web
 from aiogram import Bot, Dispatcher
 
 from config import BOT_TOKEN, ADMIN_CHAT_ID
@@ -13,6 +15,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+async def handle_health_check(request):
+    return web.Response(text="OK - Academic & Vet Bot is running 24/7")
+
+async def start_health_server():
+    port = int(os.environ.get("PORT", 8080))
+    app = web.Application()
+    app.router.add_get("/", handle_health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logger.info(f"🌐 Render Health Check Server started on port {port}")
+
 async def main():
     logger.info("🚀 SQLite bazasi initsializatsiya qilinmoqda...")
     await init_db()
@@ -23,6 +38,9 @@ async def main():
 
     logger.info(f"🔑 Admin Chat ID: {ADMIN_CHAT_ID}")
     logger.info("🤖 Telegram GPT Bot polling rejimida ishga tushmoqda...")
+
+    # Start health server for Render Web Service compatibility
+    await start_health_server()
 
     bot = Bot(token=BOT_TOKEN)
     dp = Dispatcher()
